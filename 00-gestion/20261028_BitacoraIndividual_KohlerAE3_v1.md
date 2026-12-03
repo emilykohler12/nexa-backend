@@ -2608,3 +2608,18 @@ Entre el 07/10 y el 22/10/2026 no hay entradas: el único cambio de ese período
 | 6 | Herramienta auxiliar | Claude Code con Git, Node, Prisma y `vitest`. Context7 no se consultó (solo APIs de Prisma ya usadas en el proyecto). |
 
 **Impacto en el frontend (contrato):** (1) `POST /api/admin/clients` ignora `password`; las fichas traen `pendingActivation` (`CreateClientModal.tsx`, lista y detalle de clientes del admin). (2) `POST /api/auth/register` puede responder `409 ACCOUNT_PENDING_ACTIVATION`: llevar a la pantalla de código + contraseña nueva de `reset-password` con el correo cargado (`features/auth/api/authApi.ts` y la pantalla de registro). (3) La vista del turno de la clienta trae `paymentNote` (detalle del turno: `pages/client/AppointmentDetailModal.tsx`); la del personal trae `paymentNote` y `depositPaidAmount` (`pages/admin/appointments/AppointmentModal.tsx`, `features/professional/agenda/dialogs/AppointmentDialog.tsx`, `features/professional/types/appointment.ts`); mostrar «El pago fue de $X» solo si `depositPaidAmount` no es null. Un pago rechazado ya no cambia lo que ve la clienta: sigue `displayStatus: 'pending_deposit'` hasta que se libera. (4) `GET /api/admin/dashboard` trae `paymentsToRefund` (`pages/admin/dashboard/DashboardPage.tsx`, `types.ts`, un cuadro nuevo parecido a `PendingRefundsChart.tsx`) y se marca con `PATCH /api/admin/payments/:id/refund-done`. **Con migración de base** (`20261122180000_cuentas_sin_activar_y_registro_de_pagos`: 1 columna en `users`, 2 en `appointments` y la tabla `payment_records`; solo agrega, no modifica nada).
+
+## Entrada 180: nueva Política de Privacidad (versión 2026-12) y nuevos Términos y Condiciones
+
+**Fecha:** 2026-12-03 (hora de Argentina)
+
+| # | Elemento | Registro |
+|---|---|---|
+| 1 | Qué se decidió | **Hecho por Claude Code (Claude Sonnet 5.5), a pedido de Emily.** Se reemplazaron por los textos que pasó Emily la Política de Privacidad (`PrivacyPolicyPage.tsx`, 13 secciones) y los Términos y Condiciones (`TermsConditionsPage.tsx`, 13 secciones), ambos con «Última actualización: 3/12/2026». `LegalDocumentPage` ya no muestra la fecha de hoy: recibe `updatedAt` y, sin él, no dibuja el pie. `PRIVACY_POLICY_VERSION` pasa de `2026-11` a `2026-12` en el backend (`src/app/constants/legal.ts`) y en el frontend (`src/app/config/legal.ts`), que es la versión que se graba en `users.terms_version`. |
+| 2 | Alternativas y criterio de descarte | **Dejar la versión en `2026-11`:** descartado, el texto cambió y la regla del proyecto es subirla en los dos repositorios. **Mantener la fecha automática del pie:** descartado, mostraría la fecha de la visita y no la del texto. |
+| 3 | Evidencia que la sostiene | Frontend: pruebas de `src/pages/public` pasan (se ajustó `PrivacyPolicyPage.test.tsx`). Backend: `typecheck:all` limpio y `terms-version.test.ts` pasa (7). |
+| 4 | Aporte personal | Emily redactó y pasó los dos textos completos. |
+| 5 | Desacuerdo y resolución | Ninguno. La versión solo se graba: nadie se ve obligada a volver a aceptar. Emily corrigió después cuatro puntos del texto para que coincida con el sistema: sin mail de verificación de correo, seña de $5.000 «que define Loren» sin talleres, tolerancia de 30 minutos y arrepentimiento por mail a lorenestudiodebelleza@gmail.com (no hay botón en el sitio). |
+| 6 | Herramienta auxiliar | Claude Code con Vitest y tsc. Context7 no se consultó (solo texto y una constante). |
+
+**Impacto en el frontend (contrato):** sin cambios de API. Archivos del frontend tocados: `src/pages/public/PrivacyPolicyPage.tsx`, `TermsConditionsPage.tsx`, `LegalDocumentPage.tsx`, `PrivacyPolicyPage.test.tsx` y `src/app/config/legal.ts`.
