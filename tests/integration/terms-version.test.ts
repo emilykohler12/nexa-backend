@@ -49,9 +49,9 @@ describe('versión de la política aceptada', () => {
 
 // La versión de la política solo se graba: ningún flujo la compara, así que cambiarla (2026-09 → 2026-11) no
 // bloquea a nadie ni obliga a volver a aceptar.
-describe('cambio de versión de la política (2026-09 → 2026-11)', () => {
-  it('la versión vigente es 2026-11', () => {
-    expect(PRIVACY_POLICY_VERSION).toBe('2026-11')
+describe('cambio de versión de la política (2026-09 → 2026-12)', () => {
+  it('la versión vigente es 2026-12', () => {
+    expect(PRIVACY_POLICY_VERSION).toBe('2026-12')
   })
 
   it('una clienta que aceptó 2026-09 inicia sesión sin que se le pida nada y no se le toca la versión', async () => {
@@ -79,7 +79,7 @@ describe('cambio de versión de la política (2026-09 → 2026-11)', () => {
       .send({ serviceId: svc.id, professionalId: pro.id, date: tomorrowStr(), time: '10:00', termsAccepted: true })
 
     expect(res.status).toBe(201)
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: client.id } })).termsVersion).toBe('2026-11')
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: client.id } })).termsVersion).toBe('2026-12')
   })
 
   it('la administradora y las profesionales (sin versión aceptada) siguen entrando y operando', async () => {
