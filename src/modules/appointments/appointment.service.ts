@@ -1153,6 +1153,16 @@ function isSlotConflict(err: any): boolean {
   return err?.code === 'P2002'
     || msg.includes('appointments_professional_date_time_active_key')
     || msg.includes('duplicate key value violates unique constraint')
+    // Superposición por duración: restricción EXCLUDE (código 23P01 de Postgres), también sin err.code.
+    || msg.includes('appointments_professional_no_overlap')
+    || msg.includes('violates exclusion constraint')
+    || err?.meta?.code === '23P01'
+    // Los mensajes de Postgres salen en el idioma del servidor: se mira también el código SQLSTATE.
+    || msg.includes('23P01')
+    // Dos inserciones simultáneas con rangos que se pisan pueden terminar en deadlock (40P01) en lugar de
+    // 23P01: Postgres corta a una de las dos y la otra se queda con el horario. Para la clienta es lo mismo.
+    || msg.includes('40P01')
+    || err?.meta?.code === '40P01'
 }
 
 async function assertClientNotBlocked(clientId: string) {

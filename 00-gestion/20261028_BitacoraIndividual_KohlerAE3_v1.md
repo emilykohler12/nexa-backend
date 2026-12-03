@@ -2623,3 +2623,18 @@ Entre el 07/10 y el 22/10/2026 no hay entradas: el único cambio de ese período
 | 6 | Herramienta auxiliar | Claude Code con Vitest y tsc. Context7 no se consultó (solo texto y una constante). |
 
 **Impacto en el frontend (contrato):** sin cambios de API. Archivos del frontend tocados: `src/pages/public/PrivacyPolicyPage.tsx`, `TermsConditionsPage.tsx`, `LegalDocumentPage.tsx`, `PrivacyPolicyPage.test.tsx` y `src/app/config/legal.ts`.
+
+## Entrada 181: R-01 ampliada, turnos que se pisan por duración (restricción EXCLUDE)
+
+**Fecha:** 2026-12-03 (hora de Argentina)
+
+| # | Elemento | Registro |
+|---|---|---|
+| 1 | Qué se decidió | **Hecho por Claude Code (Claude Sonnet 5.5), a pedido de Emily.** Opción (a) que propuso el profe: la base ahora rechaza dos turnos activos de la misma profesional cuyos rangos [inicio, inicio + duración) se pisen, aunque los inicios sean distintos (10:00–12:00 y 10:30–11:00). Migración `20261203120000_turnos_sin_superposicion_por_duracion`: extensión `btree_gist`, función `appointment_minute_range(date, time, duration)` y restricción `appointments_professional_no_overlap` (`EXCLUDE USING gist`, solo estados distintos de `cancelled` y `cancelled_no_show`). El índice único de R-01 no se tocó. `isSlotConflict()` reconoce 23P01 y 40P01 y devuelve `409 PROFESSIONAL_SLOT_TAKEN`. Cambia la decisión del 27/10/2026 de que la duración era solo informativa. |
+| 2 | Alternativas y criterio de descarte | **Comprobar la superposición con una consulta previa:** descartado, tiene carrera entre dos pedidos simultáneos; la garantía tiene que estar en la base. **Incluir los turnos con `slot_locked` en la restricción:** descartado, bloquearía los horarios reabiertos (que empiezan adentro del rango del turno original). **Bloqueo por profesional y día en cada reserva:** descartado por ahora, obliga a envolver todas las rutas en transacciones; el deadlock se traduce a 409. |
+| 3 | Evidencia que la sostiene | Test nuevo `appointments.overlap-duration.test.ts` (3 casos, 6 corridas seguidas verdes): 10:00–12:00 y 10:30–11:00 da 409, 12:00 y otra profesional entran, un turno cancelado libera el rango, y 20 rondas de dos pedidos HTTP simultáneos con inicios distintos terminan en un 201 y un 409. La primera versión dio 500 por deadlock (40P01), corregido en `isSlotConflict`. Suite completa 787 de 787 y `typecheck:all` limpio. |
+| 4 | Aporte personal | Observación del profe y elección de la opción (a): Emily. |
+| 5 | Desacuerdo y resolución | Ninguno. Se avisó que ahora también los turnos manuales del personal se rechazan si se pisan y que `availability` sigue devolviendo solo los inicios ocupados (`bookedTimes`). |
+| 6 | Herramienta auxiliar | Claude Code, Vitest y PostgreSQL de pruebas. |
+
+**Impacto en el frontend (contrato):** sin cambios de forma. Una reserva, reprogramación o turno manual que se pise con otro por duración responde `409 PROFESSIONAL_SLOT_TAKEN`, el mismo código de siempre. **Con migración de base:** agrega una extensión, una función y una restricción; no modifica datos. Aplicar en Supabase ANTES de desplegar, tras correr la consulta de control de superposiciones existentes.

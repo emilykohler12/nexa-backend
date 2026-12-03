@@ -382,6 +382,9 @@ model Appointment {
   // 20260826153839_add_orders_promotions_and_details y recreado en 20261028160000 y
   // 20261031120000_turno_horario_original_bloqueado (predicado actual:
   // status NOT IN ('cancelled','cancelled_no_show') OR slot_locked).
+  // Además, la restricción EXCLUDE appointments_professional_no_overlap (migración
+  // 20261203120000_turnos_sin_superposicion_por_duracion, también solo en SQL) impide que los rangos
+  // [inicio, inicio + duration) de dos turnos activos de la misma profesional se pisen.
   @@map("appointments")
 }
 
