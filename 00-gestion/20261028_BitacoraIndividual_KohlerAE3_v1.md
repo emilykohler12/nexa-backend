@@ -2653,3 +2653,18 @@ Entre el 07/10 y el 22/10/2026 no hay entradas: el único cambio de ese período
 | 6 | Herramienta auxiliar | Claude Code con Git, GitHub CLI, Vitest, tsc y ESLint. Context7 no se consultó (solo APIs de Vitest ya usadas en el proyecto). |
 
 **Impacto en el frontend (contrato):** `GET /api/professional/:id/availability` suma dos campos opcionales (`bookedRanges`, `serviceDuration`), sin romper nada; archivos del frontend: `src/features/client/booking/availability.ts` (`AvailabilityResponse`, `overlapsBooked`, `slotsFromAvailability`), que usan `DateTimeStep.tsx`, `ComboBookingFlow.tsx` y `ComboRescheduleModal.tsx`. `PATCH /api/client/appointments/:id/reschedule` ya no cambia `depositAmount` en la respuesta. Sin migración de base.
+
+## Entrada 183: etiqueta v3.0 y README a v3.0
+
+**Fecha:** 2026-12-06 (hora de Argentina)
+
+| # | Elemento | Registro |
+|---|---|---|
+| 1 | Qué se decidió | **Hecho por Claude Code (Claude Sonnet 5.5), a pedido de Emily.** Se creó y subió la etiqueta anotada `v3.0` en los dos repositorios sobre `b979a14` (backend, PR 48) y `99c1672` (frontend, PR 34), con el CI de `main` en verde en ambos. Los README de los dos repositorios pasan a `v3.0` (versión, `git checkout v3.0`, pie). |
+| 2 | Alternativas y criterio de descarte | **Mover la etiqueta v2.2:** descartado, v2.0, v2.1 y v2.2 no se mueven. **Esperar a tener los README antes de etiquetar:** descartado, Emily pidió la etiqueta ya; el cambio de README entra después y no está dentro de `v3.0` (el commit exacto lo muestra `git show v3.0`). |
+| 3 | Evidencia que la sostiene | CI verde de `main` en los dos repositorios; 837 pruebas del backend (79 archivos) y 472 del frontend. |
+| 4 | Aporte personal | Emily eligió el número de versión y pidió la descripción para el informe. |
+| 5 | Desacuerdo y resolución | Ninguno. |
+| 6 | Herramienta auxiliar | Claude Code con Git y GitHub CLI. |
+
+**Impacto en el frontend (contrato):** ninguno; solo documentación.
