@@ -44,6 +44,7 @@
     "build": "prisma generate && tsc",
     "start": "node dist/app/server.js",
     "test": "cross-env NODE_ENV=test vitest run",
+    "test:unit": "vitest run --config vitest.unit.config.mts",
     "test:watch": "cross-env NODE_ENV=test vitest",
     "test:migrate": "node -e \"require('dotenv').config({ path: '.env.test', quiet: true }); require('child_process').execSync('npx prisma migrate deploy', { stdio: 'inherit' })\"",
     "typecheck": "tsc --noEmit",
