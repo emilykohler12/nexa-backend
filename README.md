@@ -38,7 +38,7 @@ El sistema está dividido en dos repositorios que se clonan uno al lado del otro
 | Comisión | A |
 | Instancia | Proyecto Final de Grado — AE4 |
 | Docente | PosDr. Darío Ezequiel Díaz |
-| Versión | **v2.1**, la versión de entrega de la AE4 (15/11/2026): etiqueta anotada v2.1 en los dos repositorios (se baja con git checkout v2.1, ver 4.1). Las etiquetas anteriores (v1, v1.1, v1.2, v1.3 y v2.0) se conservan, pero no son la que vale. La v2.1 no cambia el código de producción de la v2.0 (14/11/2026): agrega las pruebas de cierre, el ensayo de concurrencia con pedidos HTTP y la documentación de la matriz de pruebas. Si apareciera un defecto después de la etiqueta, se crearía una etiqueta nueva (por ejemplo v2.1.1) y la entrega declararía cuál vale. El commit exacto lo muestra git show v2.1 |
+| Versión | **v2.2**, la versión de entrega de la AE4 (06/12/2026): etiqueta anotada `v2.2` en los dos repositorios (se baja con `git checkout v2.2`, ver 4.1). Las etiquetas anteriores (`v1`, `v1.1`, `v1.2`, `v1.3`, `v2.0` y `v2.1`) se conservan, pero no son la que vale. La v2.2 suma lo hecho del 22/11 al 06/12/2026: cuentas sin activar, registro de los pagos de Mercado Pago con el cuadro «Pagos para devolver», Política de Privacidad y Términos versión `2026-12`, turnos sin superposición por duración (R-01 ampliada, restricción `EXCLUDE` en la base), disponibilidad que descarta los inicios que caen adentro de otro turno, seña que no se reescribe al reprogramar y pruebas de unidad del backend. Si apareciera un defecto después de la etiqueta, se crearía una etiqueta nueva (por ejemplo `v2.2.1`) y la entrega declararía cuál vale. El commit exacto lo muestra `git show v2.2` |
 | En producción | Frontend: https://lorenestudiodebelleza.vercel.app (Vercel). Backend en Render y base de datos en Supabase |
 
 ### 1.2 Versiones exactas del entorno
@@ -163,14 +163,14 @@ nexa/
 └── nexa-frontend/
 ```
 
-Pasar los dos repositorios a la etiqueta de la entrega, `v2.1` (la versión congelada que describe este manual):
+Pasar los dos repositorios a la etiqueta de la entrega, `v2.2` (la versión congelada que describe este manual):
 
 ```bash
-cd nexa-backend  && git checkout v2.1 && git describe --tags && cd ..
-cd nexa-frontend && git checkout v2.1 && git describe --tags && cd ..
+cd nexa-backend  && git checkout v2.2 && git describe --tags && cd ..
+cd nexa-frontend && git checkout v2.2 && git describe --tags && cd ..
 ```
 
-Cada `git describe --tags` tiene que imprimir `v2.1`. Git avisa que quedó en «detached HEAD» (cabeza separada): es lo esperado al pararse en una etiqueta y no hay que hacer nada. `git show v2.1` muestra el commit exacto sobre el que se puso la etiqueta. No usar `v1.3`: es la de la AE3 y trae un código anterior (54 migraciones y otros datos de demo), que no coincide con las salidas esperadas de abajo.
+Cada `git describe --tags` tiene que imprimir `v2.2`. Git avisa que quedó en «detached HEAD» (cabeza separada): es lo esperado al pararse en una etiqueta y no hay que hacer nada. `git show v2.2` muestra el commit exacto sobre el que se puso la etiqueta. No usar `v1.3`: es la de la AE3 y trae un código anterior (54 migraciones y otros datos de demo), que no coincide con las salidas esperadas de abajo.
 
 ### 4.2 Instalar dependencias
 
@@ -411,9 +411,11 @@ npm test
 **Esperado:**
 
 ```
-Test Files  68 passed (68)
-     Tests  714 passed (714)
+Test Files  79 passed (79)
+     Tests  837 passed (837)
 ```
+
+Las 47 pruebas de unidad (funciones puras, sin base de datos) se corren aparte con `npm run test:unit`; `npm test` también las incluye.
 
 Los tests del caso de uso vertical están en `tests/integration/appointments.booking.test.ts`, entre ellos:
 - *rechaza reservar el mismo horario dos veces con la misma profesional (slot conflict)*
@@ -658,7 +660,7 @@ Sin `BREVO_API_KEY` el backend intenta enviar por SMTP con `MAIL_*`, y con esos 
 **`npm run seed:presentacion` se niega a correr**
 Es una protección: la base no es local (si es tu base de demostración, definir `SEED_CONFIRM_HOST` con el nombre del servidor) o ya tiene cuentas reales. Usar una base local vacía (4.3).
 
-**`git checkout v2.1` dice que la etiqueta no existe**
+**`git checkout v2.2` dice que la etiqueta no existe**
 Falta traer las etiquetas: `git fetch --tags` y repetir.
 
 **Los tests abortan con `DATABASE_URL no parece ser una base de test`**
@@ -666,4 +668,4 @@ Falta `.env.test`, o su `DATABASE_URL` apunta a una base cuyo nombre no contiene
 
 ---
 
-**Última actualización:** 2026-11-16 (versión congelada `v2.1`; ver 1.1)
+**Última actualización:** 2026-12-06 (versión `v2.2`; ver 1.1)

@@ -6,7 +6,7 @@ import { assertValidPhone } from '../../app/validators/phone'
 import { dateSchema } from '../../app/validators/datetime'
 import { activityService } from '../activity/activity.service'
 import { argentinaParts, todayArgentinaStr } from '../../app/utils/argentinaTime'
-import { OCCUPYING_SLOT_FILTER, earliestBookableStart, reopenedStartsFor } from '../appointments/reopenedSlots'
+import { ACTIVE_STATUS_FILTER, OCCUPYING_SLOT_FILTER, earliestBookableStart, reopenedStartsFor } from '../appointments/reopenedSlots'
 
 const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
 const DAY_MAP: Record<string, number> = {
@@ -351,6 +351,10 @@ export const professionalService = {
   //  - reopenedStarts: inicios (cada 5 minutos) de los horarios reabiertos vigentes, calculados para la
   //    duración del servicio `serviceId` (vacío si no se pasa). El horario ORIGINAL de un turno marcado como
   //    no asistido o cancelado ya empezado figura en bookedTimes y nunca se reabre.
+  //  - bookedRanges y serviceDuration (R-01 por duración): cada turno activo con su inicio y su duración, y lo que dura
+  //    el servicio `serviceId`. La base rechaza dos turnos de la misma profesional cuyos rangos [inicio, inicio +
+  //    duración) se pisen, así que el frontend tiene que descartar un inicio que cae adentro de otro turno (por ejemplo,
+  //    16:30 con un turno de 16:00 que dura 90 minutos) en vez de dejar que la clienta lo descubra con el 409.
   getPublicAvailability: async (id: string, date?: string, serviceId?: string) => {
     const user = await prisma.user.findUnique({ where: { id }, select: { role: true, active: true } })
     if (!user || !['professional', 'admin'].includes(user.role) || !user.active) {
@@ -366,6 +370,8 @@ export const professionalService = {
       : []
 
     let bookedTimes: string[] = []
+    let bookedRanges: { time: string; duration: number }[] = []
+    let serviceDuration: number | null = null
     let earliestStart: string | null | undefined
     let reopenedStarts: string[] = []
     if (date) {
@@ -377,10 +383,19 @@ export const professionalService = {
       })
       bookedTimes = booked.map(b => b.time)
 
+      // Los rangos que cuentan son los mismos que protege la restricción EXCLUDE: turnos con estado distinto de
+      // cancelado y de cancelado por inasistencia (el horario original bloqueado solo ocupa su inicio).
+      const active = await prisma.appointment.findMany({
+        where:  { professionalId: id, date, status: ACTIVE_STATUS_FILTER },
+        select: { time: true, duration: true },
+      })
+      bookedRanges = active.map(a => ({ time: a.time, duration: a.duration }))
+
       const now = new Date()
       earliestStart = earliestBookableStart(date, now)
       if (serviceId) {
         const service = await prisma.service.findUnique({ where: { id: serviceId }, select: { duration: true } })
+        if (service) serviceDuration = service.duration
         if (service) reopenedStarts = await reopenedStartsFor(prisma, { professionalId: id, date, duration: service.duration, now })
       }
     }
@@ -390,7 +405,7 @@ export const professionalService = {
     const vacationTo   = professional?.vacationTo   ? professional.vacationTo.toISOString().slice(0, 10)   : null
     const onVacation   = !!date && !!vacationFrom && !!vacationTo && date >= vacationFrom && date <= vacationTo
 
-    return { availability, bookedTimes, earliestStart, reopenedStarts, vacationFrom, vacationTo, onVacation }
+    return { availability, bookedTimes, bookedRanges, serviceDuration, earliestStart, reopenedStarts, vacationFrom, vacationTo, onVacation }
   },
 
   getAll: async () => {

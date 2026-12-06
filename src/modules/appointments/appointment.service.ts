@@ -2175,9 +2175,10 @@ export const appointmentService = {
       duration: service.duration, now, excludeAppointmentId: id,
     })
 
-    const paymentSettings = await settingsService.getPaymentSettings()
-    const price   = Number(service.price)
-    const deposit = computeDeposit(price, paymentSettings)
+    const price = Number(service.price)
+    // La seña NO se recalcula al reprogramar: es la que se fijó al reservar y la que se mandó a cobrar a Mercado
+    // Pago (o la que ya se cobró). Si cambiara con un checkout abierto, el monto que el webhook espera dejaría de
+    // coincidir con el que realmente se cobró y un pago correcto se tomaría como «de menos».
 
     const previousDate = existing.date
     const previousTime = existing.time
@@ -2193,7 +2194,6 @@ export const appointmentService = {
           time:           input.time,
           duration:       service.duration,
           servicePrice:   price,
-          depositAmount:  deposit,
           status:         'confirmed',
           // El cliente ya está viendo la fecha/hora actual al reprogramar, así que
           // cualquier aviso pendiente de un cambio anterior por el negocio queda obsoleto.
